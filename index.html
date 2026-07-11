@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLA Foundations — Chapter 20 Workbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --teal: #3a9e8f; --teal-light: #e8f7f5; --teal-mid: #b2dfd9;
+  --sand: #f5f0e8; --sand-dark: #e8dfc8; --navy: #1d3557;
+  --text: #1a2540; --muted: #7a8599;
+  --correct: #2d9e6b; --correct-bg: #eaf7f1; --wrong: #c0392b; --wrong-bg: #fdf0ee;
+  --radius: 14px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--sand); color: var(--text); min-height: 100vh; }
+.cover { background: linear-gradient(160deg, #1a2a4a 0%, #2d5a6b 55%, #4a7c6f 100%); color: white; padding: 4rem 2rem 3rem; text-align: center; }
+.cover-logo { font-size: 48px; margin-bottom: 1rem; }
+.cover h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 5vw, 2.8rem); font-weight: 600; line-height: 1.2; margin-bottom: 0.5rem; }
+.cover p { font-size: 1rem; opacity: 0.85; margin-bottom: 2rem; }
+.cover-meta { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 30px; padding: 8px 20px; font-size: 13px; font-weight: 500; }
+.progress-wrap { background: var(--sand-dark); padding: 14px 2rem; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(0,0,0,0.07); }
+.progress-label { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.progress-bar { flex: 1; height: 6px; background: #ddd; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), #2a6b7c); border-radius: 3px; transition: width 0.5s ease; }
+.progress-count { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.section { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.section + .section { border-top: 1px solid var(--sand-dark); }
+.section-eyebrow { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.5px; color: var(--teal); margin-bottom: 6px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+.section-intro { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1.5rem; }
+.power-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--sand-dark); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; transition: all 0.2s; background: white; }
+.power-item:hover { border-color: var(--teal-mid); }
+.power-item.yes { background: var(--correct-bg); border-color: #7ecfb3; }
+.power-item.no { background: var(--wrong-bg); border-color: #e8a89e; }
+.power-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ccc; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.power-item.yes .power-dot { background: var(--correct); border-color: var(--correct); color: white; }
+.power-item.no .power-dot { background: var(--wrong); border-color: var(--wrong); color: white; }
+.power-text { font-size: 14px; line-height: 1.5; }
+.power-hint { font-size: 11px; margin-top: 3px; display: none; }
+.power-item.yes .power-hint { display: block; color: var(--correct); }
+.power-item.no .power-hint { display: block; color: var(--wrong); }
+.quiz-card { background: white; border: 1.5px solid var(--sand-dark); border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1.5rem; }
+.qnum { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.qtext { font-size: 16px; font-weight: 500; color: var(--navy); margin-bottom: 1.25rem; line-height: 1.5; }
+.qsubtext { font-size: 13px; color: var(--muted); margin-top: -10px; margin-bottom: 1.25rem; line-height: 1.5; }
+.mc-options { display: flex; flex-direction: column; gap: 8px; }
+.mc-btn { background: var(--sand); border: 1.5px solid var(--sand-dark); border-radius: 10px; padding: 12px 16px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text); cursor: pointer; text-align: left; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+.mc-btn:hover:not(.locked) { border-color: var(--teal-mid); background: var(--teal-light); }
+.mc-btn.correct { background: var(--correct-bg); border-color: #7ecfb3; color: var(--correct); font-weight: 500; }
+.mc-btn.wrong { background: var(--wrong-bg); border-color: #e8a89e; color: var(--wrong); }
+.mc-btn.reveal-correct { background: var(--correct-bg); border-color: #7ecfb3; color: var(--correct); }
+.mc-btn.locked { cursor: default; }
+.mc-icon { font-size: 16px; flex-shrink: 0; }
+.feedback { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.feedback.show { display: block; }
+.feedback.correct { background: var(--correct-bg); color: #1a6b47; border-left: 3px solid var(--correct); }
+.feedback.wrong { background: var(--wrong-bg); color: #8b2018; border-left: 3px solid var(--wrong); }
+.open-q textarea { width: 100%; min-height: 90px; resize: vertical; font-size: 14px; font-family: 'DM Sans', sans-serif; padding: 12px 14px; border: 1.5px solid var(--sand-dark); border-radius: 10px; background: var(--sand); color: var(--text); line-height: 1.6; transition: border-color 0.2s; }
+.open-q textarea:focus { outline: none; border-color: var(--teal); }
+.prompt-hint { font-size: 12px; color: var(--muted); margin-top: 6px; font-style: italic; }
+.scenario-card { background: var(--sand); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
+.scenario-card strong { color: var(--navy); display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.scenario-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sc-btn { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--sand-dark); background: white; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--text); transition: all 0.2s; }
+.sc-btn:hover:not(.locked) { border-color: var(--teal); }
+.sc-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); font-weight: 500; }
+.sc-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+.sc-btn.locked { cursor: default; }
+.pyramid { background: var(--sand); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.pyramid-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+.pyramid-row:last-child { margin-bottom: 0; }
+.pyramid-row .num { font-weight: 700; color: var(--teal); font-size: 15px; min-width: 20px; }
+.pyramid-row .label { font-weight: 500; color: var(--navy); min-width: 140px; }
+.pyramid-row .detail { color: var(--muted); }
+.pyramid-row:nth-child(1) { background: rgba(58,158,143,0.12); }
+.pyramid-row:nth-child(2) { background: rgba(58,158,143,0.09); }
+.pyramid-row:nth-child(3) { background: rgba(58,158,143,0.06); }
+.pyramid-row:nth-child(4) { background: rgba(58,158,143,0.04); }
+.pyramid-row:nth-child(5) { background: rgba(58,158,143,0.02); }
+.wave-divider { text-align: center; padding: 1rem 0 0.5rem; opacity: 0.25; font-size: 22px; }
+.final-card { background: linear-gradient(135deg, #1a2a4a, #2d5a6b); color: white; border-radius: var(--radius); padding: 2rem; margin-top: 1rem; }
+.final-card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 8px; }
+.final-card p { font-size: 14px; opacity: 0.85; line-height: 1.6; margin-bottom: 1.5rem; }
+.score-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 8px 24px; font-size: 15px; font-weight: 500; margin-bottom: 1.5rem; }
+.name-wrap { margin-top: 1.25rem; margin-bottom: 1rem; }
+.name-wrap label { display: block; font-size: 13px; color: rgba(255,255,255,0.85); margin-bottom: 6px; }
+.name-wrap input { width: 100%; font-size: 15px; font-family: 'DM Sans', sans-serif; padding: 12px 14px; border: 1.5px solid rgba(255,255,255,0.25); border-radius: 10px; background: rgba(255,255,255,0.12); color: white; }
+.name-wrap input::placeholder { color: rgba(255,255,255,0.5); }
+.name-wrap input:focus { outline: none; border-color: rgba(255,255,255,0.6); }
+.submit-btn { background: var(--teal); border: none; border-radius: 10px; padding: 14px 32px; font-size: 15px; font-weight: 500; color: white; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; width: 100%; }
+.submit-btn:hover:not(:disabled) { background: #2d8a7c; }
+.submit-btn:disabled { background: #555; cursor: not-allowed; }
+.submit-status { font-size: 13px; margin-top: 12px; text-align: center; min-height: 20px; }
+.submit-status.sending { color: #8effda; }
+.submit-status.sent { color: #8effda; font-weight: 500; }
+.submit-status.error { color: #ffb3b3; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-logo">⚡</div>
+  <h1>FLA Foundations<br>Chapter 20 Workbook</h1>
+  <p>Supplements · Food First, Pills Last</p>
+  <div class="cover-meta">
+    <span class="cover-pill">Phase III — Power</span>
+    <span class="cover-pill">Mindset: Consistency Over Time</span>
+    <span class="cover-pill">Action: Track Food Before Consuming</span>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <span class="progress-label">Progress</span>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <span class="progress-count" id="prog-count">0 / 12</span>
+</div>
+
+<!-- PART 1: POWER CHECK-IN -->
+<div class="section">
+  <div class="section-eyebrow">Part 1 · Mindset</div>
+  <h2 class="section-title">Are you walking in power this week?</h2>
+  <p class="section-intro">Phase III. Attribute: <strong>Power</strong>. You can't out-supplement a lack of power. Check in before moving forward.</p>
+  <div id="power-list"></div>
+</div>
+
+<div class="wave-divider">~ ~ ~</div>
+
+<!-- PART 2: SUPPLEMENT FOUNDATIONS -->
+<div class="section">
+  <div class="section-eyebrow">Part 2 · Supplement Foundations</div>
+  <h2 class="section-title">Food first. Pills last.</h2>
+  <p class="section-intro">Supplements are the most over-used, over-hyped, and under-regulated part of the health industry. This chapter gives you the framework to cut through the noise and spend wisely.</p>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 1 of 12</div>
+    <div class="qtext">What percentage of your nutrient needs can real food meet — and what does FLA say supplements are for?</div>
+    <div class="mc-options" id="mc-1">
+      <button class="mc-btn" onclick="checkMC(1,this,false)"><span class="mc-icon">○</span>50–60% — supplements are essential to fill the remaining gap every day</button>
+      <button class="mc-btn" onclick="checkMC(1,this,true)"><span class="mc-icon">○</span>80–90% — supplements support great habits, they don't replace them; the better your habits, the less you need</button>
+      <button class="mc-btn" onclick="checkMC(1,this,false)"><span class="mc-icon">○</span>100% — supplements are only needed for specific medical conditions</button>
+      <button class="mc-btn" onclick="checkMC(1,this,false)"><span class="mc-icon">○</span>70% — a good stack of 5–6 supplements covers the rest reliably</button>
+    </div>
+    <div class="feedback" id="fb-1"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 2 of 12</div>
+    <div class="qtext">Why does FLA caution that supplement regulation is a problem — and what tool does it recommend?</div>
+    <div class="mc-options" id="mc-2">
+      <button class="mc-btn" onclick="checkMC(2,this,false)"><span class="mc-icon">○</span>Supplements are heavily regulated by the FDA before going to market, but companies often ignore the rules</button>
+      <button class="mc-btn" onclick="checkMC(2,this,true)"><span class="mc-icon">○</span>The FDA doesn't test supplements before sale — quality varies greatly; use Labdoor.com to check brand testing, and always read labels and check blood work</button>
+      <button class="mc-btn" onclick="checkMC(2,this,false)"><span class="mc-icon">○</span>Supplements are only regulated in some states — check your local laws before buying</button>
+      <button class="mc-btn" onclick="checkMC(2,this,false)"><span class="mc-icon">○</span>Most supplements are safe because natural ingredients are always well-tolerated</button>
+    </div>
+    <div class="feedback" id="fb-2"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 3 of 12</div>
+    <div class="qtext">Place each supplement into the correct level of the FLA supplement pyramid.</div>
+    <div class="pyramid">
+      <div class="pyramid-row"><span class="num">1</span><span class="label">Foundation</span><span class="detail">Food + hydration</span></div>
+      <div class="pyramid-row"><span class="num">2</span><span class="label">Support</span><span class="detail">Protein, electrolytes</span></div>
+      <div class="pyramid-row"><span class="num">3</span><span class="label">Optimize</span><span class="detail">Creatine, Omega-3s, Magnesium</span></div>
+      <div class="pyramid-row"><span class="num">4</span><span class="label">Specific Needs</span><span class="detail">Micronutrients, probiotics, digestive enzymes</span></div>
+      <div class="pyramid-row"><span class="num">5</span><span class="label">Optional / Situational</span><span class="detail">Caffeine, collagen</span></div>
+    </div>
+    <div class="mc-options" id="mc-3">
+      <button class="mc-btn" onclick="checkMC(3,this,false)"><span class="mc-icon">○</span>Creatine belongs at level 2 (Support) because it's the most research-backed supplement</button>
+      <button class="mc-btn" onclick="checkMC(3,this,false)"><span class="mc-icon">○</span>Caffeine belongs at level 3 (Optimize) because it's used daily by most people</button>
+      <button class="mc-btn" onclick="checkMC(3,this,true)"><span class="mc-icon">○</span>Creatine, Omega-3s, and Magnesium sit at level 3 (Optimize) — above protein and electrolytes but before specific or situational needs</button>
+      <button class="mc-btn" onclick="checkMC(3,this,false)"><span class="mc-icon">○</span>Collagen belongs at level 3 (Optimize) because it supports muscle protein synthesis</button>
+    </div>
+    <div class="feedback" id="fb-3"></div>
+  </div>
+</div>
+
+<div class="wave-divider">~ ~ ~</div>
+
+<!-- PART 3: THE KEY SUPPLEMENTS -->
+<div class="section">
+  <div class="section-eyebrow">Part 3 · The Key Supplements</div>
+  <h2 class="section-title">What the research actually says</h2>
+  <p class="section-intro">Most supplements have weak evidence. A handful are genuinely worth understanding. These are the ones FLA puts at the top of the evidence-based list.</p>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 4 of 12</div>
+    <div class="qtext">What is creatine — what does it do, and what does it NOT do?</div>
+    <div class="mc-options" id="mc-4">
+      <button class="mc-btn" onclick="checkMC(4,this,false)"><span class="mc-icon">○</span>Creatine is a fat burner — it increases metabolic rate and causes fat loss directly</button>
+      <button class="mc-btn" onclick="checkMC(4,this,false)"><span class="mc-icon">○</span>Creatine builds muscle independently of training — you gain size even without lifting</button>
+      <button class="mc-btn" onclick="checkMC(4,this,true)"><span class="mc-icon">○</span>The #1 research-backed supplement — aids strength, recovery, and muscle growth, and supports brain and nerve health; causes water retention in muscle (not fat gain)</button>
+      <button class="mc-btn" onclick="checkMC(4,this,false)"><span class="mc-icon">○</span>Creatine is only effective for men — women should avoid it due to water retention side effects</button>
+    </div>
+    <div class="feedback" id="fb-4"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 5 of 12</div>
+    <div class="qtext">What is the daily creatine dose, and what are food sources that contain it naturally?</div>
+    <div class="mc-options" id="mc-5">
+      <button class="mc-btn" onclick="checkMC(5,this,false)"><span class="mc-icon">○</span>10–20g/day; found naturally in dairy products and legumes</button>
+      <button class="mc-btn" onclick="checkMC(5,this,false)"><span class="mc-icon">○</span>1–2g/day; found in leafy greens and plant proteins</button>
+      <button class="mc-btn" onclick="checkMC(5,this,true)"><span class="mc-icon">○</span>5g/day for women, 5–10g/day for men; found naturally in beef, fish, and chicken</button>
+      <button class="mc-btn" onclick="checkMC(5,this,false)"><span class="mc-icon">○</span>20g/day loading phase then 3g/day; found in eggs and dairy</button>
+    </div>
+    <div class="feedback" id="fb-5"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 6 of 12</div>
+    <div class="qtext">What is the problem with an imbalanced omega-6 to omega-3 ratio — and how does FLA suggest balancing it?</div>
+    <div class="mc-options" id="mc-6">
+      <button class="mc-btn" onclick="checkMC(6,this,false)"><span class="mc-icon">○</span>Too much omega-3 causes fat storage — avoid fish oil and focus on omega-6 rich foods</button>
+      <button class="mc-btn" onclick="checkMC(6,this,false)"><span class="mc-icon">○</span>The ratio doesn't matter as long as total fat intake is within the 25–35% target</button>
+      <button class="mc-btn" onclick="checkMC(6,this,true)"><span class="mc-icon">○</span>Excessive omega-6 relative to omega-3 promotes inflammation — balance by eating whole food variety and minimizing processed and fried foods high in omega-6 oils</button>
+      <button class="mc-btn" onclick="checkMC(6,this,false)"><span class="mc-icon">○</span>The body converts omega-6 to omega-3 automatically, so supplementing is never necessary</button>
+    </div>
+    <div class="feedback" id="fb-6"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 7 of 12</div>
+    <div class="qtext">Match each supplement to its primary FLA-defined role.</div>
+    <div id="sc-group-7">
+      <div class="scenario-card">
+        <strong>Supplement A — Magnesium</strong>
+        <div class="scenario-options">
+          <button class="sc-btn" onclick="checkScenario('7a',this,false)">The #1 research-backed muscle and strength supplement</button>
+          <button class="sc-btn" onclick="checkScenario('7a',this,true)">The recovery mineral — sleep, stress, muscle, mood; involved in 300+ body functions</button>
+          <button class="sc-btn" onclick="checkScenario('7a',this,false)">The inflammation enemy — heart, brain, and joint support</button>
+        </div>
+        <div class="feedback" id="fb-7a"></div>
+      </div>
+      <div class="scenario-card">
+        <strong>Supplement B — Omega-3s</strong>
+        <div class="scenario-options">
+          <button class="sc-btn" onclick="checkScenario('7b',this,false)">The recovery mineral — sleep, stress, muscle, mood; involved in 300+ body functions</button>
+          <button class="sc-btn" onclick="checkScenario('7b',this,true)">The inflammation enemy — heart, brain, and joint support</button>
+          <button class="sc-btn" onclick="checkScenario('7b',this,false)">The #1 research-backed muscle and strength supplement</button>
+        </div>
+        <div class="feedback" id="fb-7b"></div>
+      </div>
+      <div class="scenario-card">
+        <strong>Supplement C — Creatine</strong>
+        <div class="scenario-options">
+          <button class="sc-btn" onclick="checkScenario('7c',this,false)">The inflammation enemy — heart, brain, and joint support</button>
+          <button class="sc-btn" onclick="checkScenario('7c',this,false)">The recovery mineral — sleep, stress, muscle, mood; involved in 300+ body functions</button>
+          <button class="sc-btn" onclick="checkScenario('7c',this,true)">The #1 research-backed muscle and strength supplement</button>
+        </div>
+        <div class="feedback" id="fb-7c"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wave-divider">~ ~ ~</div>
+
+<!-- PART 4: SPECIFIC & SITUATIONAL SUPPLEMENTS -->
+<div class="section">
+  <div class="section-eyebrow">Part 4 · Specific & Situational Supplements</div>
+  <h2 class="section-title">Know what you're taking and why</h2>
+  <p class="section-intro">The bottom of the pyramid isn't useless — it's conditional. These supplements have a place, but only when the foundation is already solid.</p>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 8 of 12</div>
+    <div class="qtext">Why is collagen NOT counted as a complete protein for muscle building?</div>
+    <div class="mc-options" id="mc-8">
+      <button class="mc-btn" onclick="checkMC(8,this,false)"><span class="mc-icon">○</span>It's absorbed too slowly to be useful post-workout</button>
+      <button class="mc-btn" onclick="checkMC(8,this,true)"><span class="mc-icon">○</span>It is low in branched-chain amino acids (leucine, isoleucine, valine), which are required for muscle protein synthesis</button>
+      <button class="mc-btn" onclick="checkMC(8,this,false)"><span class="mc-icon">○</span>It contains too much fat to be classified as a protein source</button>
+      <button class="mc-btn" onclick="checkMC(8,this,false)"><span class="mc-icon">○</span>It only works for women — collagen has no muscle-building effect in men</button>
+    </div>
+    <div class="feedback" id="fb-8"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 9 of 12</div>
+    <div class="qtext">What is the safe daily caffeine range — and what are the risks of overuse?</div>
+    <div class="mc-options" id="mc-9">
+      <button class="mc-btn" onclick="checkMC(9,this,false)"><span class="mc-icon">○</span>Up to 800mg/day — the only risk is mild jitteriness which fades with regular use</button>
+      <button class="mc-btn" onclick="checkMC(9,this,false)"><span class="mc-icon">○</span>100mg/day maximum — caffeine is only safe in small doses</button>
+      <button class="mc-btn" onclick="checkMC(9,this,true)"><span class="mc-icon">○</span>200–400mg/day for most healthy adults — excess causes insomnia, jitteriness, elevated heart rate, and digestive issues; tolerance builds over time requiring higher doses for the same effect</button>
+      <button class="mc-btn" onclick="checkMC(9,this,false)"><span class="mc-icon">○</span>600mg/day — only an issue for people with pre-existing heart conditions</button>
+    </div>
+    <div class="feedback" id="fb-9"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 10 of 12</div>
+    <div class="qtext">When should digestive enzymes be taken — and are they a long-term solution?</div>
+    <div class="mc-options" id="mc-10">
+      <button class="mc-btn" onclick="checkMC(10,this,false)"><span class="mc-icon">○</span>Every meal, indefinitely — the digestive system benefits from ongoing enzyme support</button>
+      <button class="mc-btn" onclick="checkMC(10,this,false)"><span class="mc-icon">○</span>First thing in the morning on an empty stomach for maximum absorption</button>
+      <button class="mc-btn" onclick="checkMC(10,this,true)"><span class="mc-icon">○</span>Best taken with your largest meal to support digestion; a short-term tool for bloating and absorption, not a forever supplement</button>
+      <button class="mc-btn" onclick="checkMC(10,this,false)"><span class="mc-icon">○</span>Only needed if you have a diagnosed enzyme deficiency — otherwise food provides all enzymes needed</button>
+    </div>
+    <div class="feedback" id="fb-10"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="qnum">Question 11 of 12</div>
+    <div class="qtext">What is the FLA key takeaway on supplements — summed up in four principles?</div>
+    <div class="mc-options" id="mc-11">
+      <button class="mc-btn" onclick="checkMC(11,this,false)"><span class="mc-icon">○</span>Take a wide range daily, rotate brands every 3 months, prioritize powders over capsules, and always buy the premium tier</button>
+      <button class="mc-btn" onclick="checkMC(11,this,false)"><span class="mc-icon">○</span>Avoid all supplements until your habits are perfect, then add only what a doctor prescribes</button>
+      <button class="mc-btn" onclick="checkMC(11,this,true)"><span class="mc-icon">○</span>Food first · Add one at a time · Less clutter = better clarity · Simplicity wins long-term</button>
+      <button class="mc-btn" onclick="checkMC(11,this,false)"><span class="mc-icon">○</span>Track every supplement in your macro app, cycle on and off every 8 weeks, and never exceed 3 supplements at once</button>
+    </div>
+    <div class="feedback" id="fb-11"></div>
+  </div>
+
+  <div class="quiz-card open-q">
+    <div class="qnum">Question 12 of 12</div>
+    <div class="qtext">List every supplement you're currently taking. Which ones do you actually feel working — and which might you be able to replace with food or a better habit?</div>
+    <p class="qsubtext">This is your Supp Smarter Challenge. Be honest — your coach will help you audit the list.</p>
+    <textarea id="oa-12" placeholder="Current supplements: ... I feel these working: ... I could possibly replace: ..." onkeyup="trackOpen(12)"></textarea>
+    <div class="prompt-hint">Less clutter = better clarity. Simplicity wins long-term. Talk to your coach before adding anything new.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="final-card">
+    <h3>Chapter 20 complete ⚡</h3>
+    <p>Enter your name and submit — your coach receives your supplement knowledge and your personal supplement audit.</p>
+    <div class="score-badge" id="final-score">Quiz score: — / 10</div>
+    <div class="name-wrap">
+      <label>Your name</label>
+      <input type="text" id="client-name" placeholder="First and last name" />
+    </div>
+    <button class="submit-btn" id="submit-btn" onclick="submitWorkbook()">Send to my coach</button>
+    <div class="submit-status" id="submit-status"></div>
+  </div>
+</div>
+
+<script>
+var quizAnswered = {};
+var openFilled = {};
+var powerState = {};
+var TOTAL_ITEMS = 12;
+// MC scored: Q1,Q2,Q3,Q4,Q5,Q6,Q7(scenario=1),Q8,Q9,Q10,Q11 = 11
+// Open: Q12 = 1. Total = 12. Score out of 11.
+var MC_TOTAL = 11;
+
+function updateProgress() {
+  var done = Object.keys(quizAnswered).length + Object.keys(openFilled).length;
+  var pct = Math.min(100, Math.round(done / TOTAL_ITEMS * 100));
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-count').textContent = done + ' / ' + TOTAL_ITEMS;
+  var correct = 0;
+  for (var k in quizAnswered) { if (quizAnswered[k]) correct++; }
+  document.getElementById('final-score').textContent = 'Quiz score: ' + correct + ' / ' + MC_TOTAL;
+}
+
+var powerQs = [
+  { q: "Own your choices and actions", y: "Every supplement choice is yours to own — including the ones that aren't serving you.", n: "What supplement spending or habit have you not fully owned or questioned yet?" },
+  { q: "Align actions with your island goal", y: "Your supplement stack is aligned with your goal. That's a power choice.", n: "Does your current supplement routine actually serve your island goal — or is it filling a gap habits should be filling?" },
+  { q: "Choose the best option, not the easiest", y: "Food first is the harder choice. You're making it.", n: "Where are you reaching for a supplement when a food or habit would actually be more powerful?" },
+  { q: "Find solutions, not excuses", y: "You're looking for real solutions — not expensive shortcuts. Keep going.", n: "What result are you hoping a supplement will deliver that a habit or food change could actually fix?" },
+  { q: "Honor your word — to yourself", y: "Keeping your supplement simple and intentional is honoring your body's intelligence.", n: "Have you committed to adding something with intention — and followed through on evaluating whether it's working?" },
+  { q: "When setbacks hit, refocus and move forward", y: "You don't need a new supplement stack after a rough week. You need refocus. You've got it.", n: "Have you ever added supplements after a setback instead of rebuilding the habit? What would refocusing actually look like?" }
+];
+
+function renderPower() {
+  var el = document.getElementById('power-list');
+  el.innerHTML = powerQs.map(function(item, i) {
+    var s = powerState[i] || '';
+    var hint = s === 'yes' ? item.y : s === 'no' ? item.n : '';
+    return '<div class="power-item ' + s + '" onclick="cyclePower(' + i + ')">' +
+      '<div class="power-dot">' + (s === 'yes' ? '✓' : s === 'no' ? '✕' : '') + '</div>' +
+      '<div><div class="power-text">' + item.q + '</div>' +
+      '<div class="power-hint">' + hint + '</div></div></div>';
+  }).join('');
+}
+function cyclePower(i) {
+  powerState[i] = powerState[i] === 'yes' ? 'no' : powerState[i] === 'no' ? '' : 'yes';
+  renderPower();
+}
+
+var MC_FB = {
+  1:  { c: "Correct. Real food meets <strong>80–90% of nutrient needs</strong>. Supplements support great habits — they don't replace them. The better your habits, the less you actually need to spend on supplements.", w: "Food meets <strong>80–90% of nutrient needs</strong>. Supplements support great habits — but the better your habits, the less you need them. Save money: invest in food and coaching first." },
+  2:  { c: "Right. The FDA <strong>does not test supplements before they go to sale</strong> — quality varies enormously. FLA recommends <strong>Labdoor.com</strong> for independent brand testing, plus reading labels and checking blood work.", w: "The FDA <strong>doesn't test supplements before sale</strong>. Quality varies greatly between brands. Use <strong>Labdoor.com</strong> to check testing results, read labels carefully, and verify with blood work. Trusted beats trendy." },
+  3:  { c: "Correct. <strong>Creatine, Omega-3s, and Magnesium sit at level 3 (Optimize)</strong> — above the support tier (protein and electrolytes) but below specific needs and situational supplements.", w: "<strong>Level 3 (Optimize)</strong> holds creatine, omega-3s, and magnesium — the evidence-backed supplements worth adding once your food foundation and support tier are solid. Caffeine and collagen sit at level 5." },
+  4:  { c: "Right. Creatine is the <strong>#1 research-backed supplement</strong> for strength, recovery, and muscle growth. It also supports brain and nerve health. The weight gain it causes is <strong>water stored in muscle — not fat</strong>.", w: "Creatine is the <strong>#1 research-backed supplement</strong> for strength, recovery, and muscle growth. It also supports brain and nerve health. The scale increase it causes is <strong>water in muscle, not fat gain</strong>." },
+  5:  { c: "Correct. Dosing: <strong>5g/day for women, 5–10g/day for men</strong>. Natural food sources include <strong>beef, fish, and chicken</strong> — though you'd need large amounts to match supplement doses.", w: "Creatine dose: <strong>5g/day women, 5–10g/day men</strong>. Natural sources: <strong>beef, fish, chicken</strong>. You get some from food but not enough to match the research doses without supplementing." },
+  6:  { c: "Exactly. Excess omega-6 relative to omega-3 <strong>promotes inflammation</strong>. Balance it through <strong>whole food variety and minimizing processed and fried foods high in omega-6 oils</strong>.", w: "Too much omega-6 vs omega-3 <strong>promotes inflammation</strong>. The fix: eat a variety of whole foods and cut back on processed and fried foods high in omega-6 oils (vegetable oils, fast food, etc.)." },
+  8:  { c: "Correct. Collagen is <strong>low in branched-chain amino acids (leucine, isoleucine, valine)</strong> — the essential amino acids that drive muscle protein synthesis. It's useful for skin, joints, hair, and nails, but not for building muscle.", w: "Collagen is <strong>low in BCAAs (leucine, isoleucine, valine)</strong> — making it incomplete for muscle protein synthesis. It supports skin, joints, hair, and nails, but can't replace a proper protein source for muscle building." },
+  9:  { c: "Right. Safe range: <strong>200–400mg/day</strong>. Overuse causes insomnia, jitteriness, elevated heart rate, and digestive issues — and <strong>tolerance builds over time</strong>, requiring higher doses to feel the same effect.", w: "Safe caffeine: <strong>200–400mg/day</strong>. Excess = insomnia, jitteriness, elevated heart rate, digestive issues. Tolerance builds over time — meaning you need more for the same result. Monitor and adjust." },
+  10: { c: "Correct. Digestive enzymes are best taken <strong>with your largest meal</strong>. They're a <strong>short-term support tool</strong> for bloating and absorption — not a supplement to take indefinitely.", w: "Digestive enzymes: take with your <strong>largest meal</strong>, use <strong>short-term</strong> to support bloating and nutrient absorption. They're a helpful tool, not a permanent fixture." },
+  11: { c: "Exactly. The four FLA supplement principles: <strong>Food first · Add one at a time · Less clutter = better clarity · Simplicity wins long-term</strong>.", w: "The FLA supplement summary: <strong>Food first. Add one at a time. Less clutter = better clarity. Simplicity wins long-term.</strong> A smaller, intentional stack beats a cluttered shelf every time." }
+};
+
+function checkMC(qid, btn, correct) {
+  var container = document.getElementById('mc-' + qid);
+  if (container.querySelector('.locked')) return;
+  var btns = container.querySelectorAll('.mc-btn');
+  btns.forEach(function(b) { b.classList.add('locked'); });
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  btn.querySelector('.mc-icon').textContent = correct ? '✓' : '✕';
+  if (!correct) {
+    btns.forEach(function(b) {
+      if (b.getAttribute('onclick').indexOf(',true)') > -1) {
+        b.classList.add('reveal-correct');
+        b.querySelector('.mc-icon').textContent = '✓';
+      }
+    });
+  }
+  var fb = document.getElementById('fb-' + qid);
+  fb.innerHTML = correct ? MC_FB[qid].c : MC_FB[qid].w;
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+  quizAnswered[qid] = correct;
+  updateProgress();
+}
+
+var SC_FB = {
+  '7a': { c: "Correct. <strong>Magnesium = the recovery mineral</strong> — sleep, stress, muscle, mood; involved in 300+ enzymatic functions. Most people are deficient.", w: "<strong>Magnesium</strong> is the recovery mineral — 300+ body functions, sleep, stress, muscle, and mood. It's not the inflammation supplement (omega-3s) or the strength supplement (creatine)." },
+  '7b': { c: "Right. <strong>Omega-3s = the inflammation enemy</strong> — heart, brain, and joint support; balances the omega-6:3 ratio.", w: "<strong>Omega-3s</strong> are the inflammation enemy — supporting heart, brain, and joint health. They balance omega-6:3 ratio. Not the recovery mineral (magnesium) or the strength supplement (creatine)." },
+  '7c': { c: "Correct. <strong>Creatine = the #1 research-backed supplement</strong> for strength, recovery, and muscle growth — plus brain and nerve support.", w: "<strong>Creatine</strong> is the #1 research-backed supplement for strength, recovery, and muscle growth. Not the inflammation enemy (omega-3s) or the recovery mineral (magnesium)." }
+};
+
+var sc7Answers = {};
+function checkScenario(scid, btn, correct) {
+  var options = btn.parentNode.querySelectorAll('.sc-btn');
+  if (options[0].classList.contains('locked')) return;
+  options.forEach(function(b) { b.classList.add('locked'); });
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) {
+    options.forEach(function(b) {
+      if (b.getAttribute('onclick').indexOf(',true)') > -1) b.classList.add('correct');
+    });
+  }
+  var fb = document.getElementById('fb-' + scid);
+  fb.innerHTML = correct ? SC_FB[scid].c : SC_FB[scid].w;
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+  sc7Answers[scid] = correct;
+  if (Object.keys(sc7Answers).length === 3 && !quizAnswered[7]) {
+    quizAnswered[7] = sc7Answers['7a'] && sc7Answers['7b'] && sc7Answers['7c'];
+    updateProgress();
+  }
+}
+
+function trackOpen(qid) {
+  var val = document.getElementById('oa-' + qid).value.trim();
+  if (val.length > 10 && !openFilled[qid]) { openFilled[qid] = true; updateProgress(); }
+}
+
+function submitWorkbook() {
+  var name = document.getElementById('client-name').value.trim();
+  if (!name) {
+    document.getElementById('submit-status').className = 'submit-status error';
+    document.getElementById('submit-status').textContent = 'Please enter your name before submitting.';
+    return;
+  }
+
+  var correct = 0;
+  for (var k in quizAnswered) { if (quizAnswered[k]) correct++; }
+
+  var powerAnswers = powerQs.map(function(item, i) {
+    var s = powerState[i] || 'not answered';
+    return item.q + ': ' + (s === 'yes' ? 'YES' : s === 'no' ? 'NOT YET' : 'not answered');
+  }).join('\n');
+
+  var qLabel = function(id) {
+    return quizAnswered[id] === true ? 'correct' : quizAnswered[id] === false ? 'wrong' : 'not answered';
+  };
+
+  var quizResults =
+    'Q1 (Food vs supplements): ' + qLabel(1) + '\n' +
+    'Q2 (Supplement regulation + Labdoor): ' + qLabel(2) + '\n' +
+    'Q3 (Supplement pyramid placement): ' + qLabel(3) + '\n' +
+    'Q4 (What creatine does + does NOT do): ' + qLabel(4) + '\n' +
+    'Q5 (Creatine dose + food sources): ' + qLabel(5) + '\n' +
+    'Q6 (Omega-6:3 ratio): ' + qLabel(6) + '\n' +
+    'Q7 (Supplement role scenario): ' + (quizAnswered[7] === true ? 'all correct' : quizAnswered[7] === false ? 'some wrong' : 'not answered') + '\n' +
+    'Q8 (Why collagen is not complete protein): ' + qLabel(8) + '\n' +
+    'Q9 (Caffeine dose + risks): ' + qLabel(9) + '\n' +
+    'Q10 (Digestive enzymes timing + duration): ' + qLabel(10) + '\n' +
+    'Q11 (FLA supplement key takeaway): ' + qLabel(11);
+
+  var btn = document.getElementById('submit-btn');
+  var status = document.getElementById('submit-status');
+  btn.disabled = true;
+  status.className = 'submit-status sending';
+  status.textContent = 'Sending to your coach...';
+
+  fetch('https://formspree.io/f/mredkkpj', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      client_name: name,
+      chapter: 'Chapter 20 — Supplements',
+      date: new Date().toLocaleDateString(),
+      quiz_score: correct + ' / ' + MC_TOTAL,
+      quiz_results: quizResults,
+      power_checkin: powerAnswers,
+      supplement_audit: document.getElementById('oa-12').value.trim() || '(not answered)'
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (data.ok) {
+      status.className = 'submit-status sent';
+      status.textContent = '✓ Submitted! Your coach will review your answers.';
+      btn.textContent = 'Submitted ✓';
+    } else { throw new Error(); }
+  })
+  .catch(function() {
+    btn.disabled = false;
+    status.className = 'submit-status error';
+    status.textContent = 'Something went wrong. Please try again.';
+  });
+}
+
+renderPower();
+updateProgress();
+</script>
+</body>
+</html>
